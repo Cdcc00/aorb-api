@@ -10,7 +10,6 @@ vi.mock("#utils/auth", () => ({
 
 beforeAll(async () => {
   execSync("npm run db:reset", { stdio: "ignore" });
-  await db.connect();
 });
 
 afterAll(async () => {

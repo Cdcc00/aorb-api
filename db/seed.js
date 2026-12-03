@@ -11,7 +11,6 @@ const MAX_VOTES_PER_OPTION = 25;
 
 faker.seed(2026);
 
-await db.connect();
 await seed();
 await db.end();
 console.log("🌱 Database seeded.");

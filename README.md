@@ -147,6 +147,18 @@ Seeded posts belong to made-up users who can't log in, so a real account starts 
 data. It needs `SUPABASE_DATABASE_URL` (the Session pooler connection string) in `.env`, and it
 **deletes everything already in those tables**.
 
+## Deploying
+
+The API runs on Render as a Node web service (build `npm ci`, start `npm start`) and uses the
+Supabase database. Set these environment variables on Render:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Supabase Session pooler connection string |
+| `SUPABASE_URL` | `https://<project-id>.supabase.co` |
+| `SUPABASE_SECRET_KEY` | Supabase secret key |
+| `CLIENT_URL` | Frontend address(es), comma-separated, e.g. `http://localhost:4200,https://aorb.example.com` |
+
 ## Database
 
 ```dbml

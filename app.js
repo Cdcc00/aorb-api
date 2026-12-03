@@ -8,7 +8,7 @@ import getUserFromToken from "#middleware/getUserFromToken";
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({ origin: process.env.CLIENT_URL?.split(",") }));
 app.use(express.json());
 app.use(getUserFromToken);
 
