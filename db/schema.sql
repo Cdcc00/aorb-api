@@ -6,7 +6,6 @@ DROP TABLE IF EXISTS users;
 CREATE TABLE users(
     id SERIAL PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
-    email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL
 );
 
@@ -24,8 +23,8 @@ CREATE TABLE options(
     label TEXT NOT NULL CHECK (label IN ('A', 'B')),
     image_url TEXT,
     text TEXT,
-    caption TEXT,
-    UNIQUE (post_id, label)
+    UNIQUE (post_id, label),
+    CHECK (image_url IS NOT NULL OR text IS NOT NULL)
 );
 
 CREATE TABLE votes(

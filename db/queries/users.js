@@ -1,9 +1,22 @@
+import bcrypt from "bcryptjs";
 import db from "#db/client";
 
-/** Finds one user by id, without the password. */
+export async function createUser({ username, password }) {
+  const sql = `
+    INSERT INTO users (username, password)
+    VALUES ($1, $2)
+    RETURNING id, username;
+  `;
+  const hashedPassword = await bcrypt.hash(password, 10);
+  const {
+    rows: [user],
+  } = await db.query(sql, [username, hashedPassword]);
+  return user;
+}
+
 export async function getUserById(id) {
   const sql = `
-    SELECT id, username, email
+    SELECT id, username
     FROM users
     WHERE id = $1;
   `;

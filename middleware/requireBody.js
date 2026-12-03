@@ -1,4 +1,3 @@
-/** Sends 400 if the request body is missing any of the given fields. */
 export default function requireBody(fields) {
   return (req, res, next) => {
     if (!req.body) return res.status(400).send("Request body is required.");

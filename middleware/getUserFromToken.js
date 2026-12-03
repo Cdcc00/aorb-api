@@ -1,7 +1,6 @@
 import { getUserById } from "#db/queries/users";
 import { verifyToken } from "#utils/jwt";
 
-/** Attaches the logged-in user to the request when a valid token is sent. */
 export default async function getUserFromToken(req, res, next) {
   const authorization = req.get("authorization");
   if (!authorization?.startsWith("Bearer ")) return next();
