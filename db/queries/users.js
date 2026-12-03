@@ -1,18 +1,4 @@
-import bcrypt from "bcryptjs";
 import db from "#db/client";
-
-export async function createUser({ username, password }) {
-  const sql = `
-    INSERT INTO users (username, password)
-    VALUES ($1, $2)
-    RETURNING id, username;
-  `;
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const {
-    rows: [user],
-  } = await db.query(sql, [username, hashedPassword]);
-  return user;
-}
 
 export async function getUserById(id) {
   const sql = `
@@ -23,5 +9,18 @@ export async function getUserById(id) {
   const {
     rows: [user],
   } = await db.query(sql, [id]);
+  return user ?? null;
+}
+
+export async function saveUsername({ id, username }) {
+  const sql = `
+    INSERT INTO users (id, username)
+    VALUES ($1, $2)
+    ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username
+    RETURNING id, username;
+  `;
+  const {
+    rows: [user],
+  } = await db.query(sql, [id, username]);
   return user;
 }
