@@ -20,10 +20,13 @@ CREATE TABLE options(
     id SERIAL PRIMARY KEY,
     post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
     label TEXT NOT NULL CHECK (label IN ('A', 'B')),
+    -- An option is either a photo (image_url) or a text card (text), never both.
     image_url TEXT,
     text TEXT,
+    -- Optional short line shown under the photo or the text card.
+    caption TEXT,
     UNIQUE (post_id, label),
-    CHECK (image_url IS NOT NULL OR text IS NOT NULL)
+    CHECK ((image_url IS NULL) <> (text IS NULL))
 );
 
 CREATE TABLE votes(

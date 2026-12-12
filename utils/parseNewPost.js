@@ -1,6 +1,7 @@
 export const MAX_TITLE_LENGTH = 200;
 export const MAX_DESCRIPTION_LENGTH = 1000;
-export const MAX_OPTION_TEXT_LENGTH = 100;
+export const MAX_OPTION_TEXT_LENGTH = 60;
+export const MAX_OPTION_CAPTION_LENGTH = 40;
 
 const OPTIONS_ERROR = "A post needs exactly two options: one A and one B.";
 
@@ -24,8 +25,14 @@ export default function parseNewPost({ title, description, options }) {
   for (const option of options) {
     const imageUrl = cleanText(option.imageUrl);
     const text = cleanText(option.text);
+    const caption = cleanText(option.caption);
 
-    if (!imageUrl && !text) return { error: `Option ${option.label} needs an image or text.` };
+    if (!imageUrl && !text) return { error: `Option ${option.label} needs a photo or text.` };
+    if (imageUrl && text) {
+      return {
+        error: `Option ${option.label} can be a photo or text, not both. Use caption for a line under the photo.`,
+      };
+    }
     if (imageUrl && !isWebUrl(imageUrl)) {
       return { error: `Option ${option.label} has an invalid image URL.` };
     }
@@ -34,8 +41,13 @@ export default function parseNewPost({ title, description, options }) {
         error: `Option ${option.label} text must be ${MAX_OPTION_TEXT_LENGTH} characters or fewer.`,
       };
     }
+    if (caption && caption.length > MAX_OPTION_CAPTION_LENGTH) {
+      return {
+        error: `Option ${option.label} caption must be ${MAX_OPTION_CAPTION_LENGTH} characters or fewer.`,
+      };
+    }
 
-    cleanOptions.push({ label: option.label, imageUrl, text });
+    cleanOptions.push({ label: option.label, imageUrl, text, caption });
   }
 
   return {

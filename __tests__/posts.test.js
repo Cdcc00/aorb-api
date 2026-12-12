@@ -56,7 +56,7 @@ describe("POST /posts", () => {
       .send({
         title: "  New logo or keep the old one?  ",
         options: [
-          { label: "B", text: "Keep the old one" },
+          { label: "B", text: "Keep the old one", caption: "  Free  " },
           { label: "A", imageUrl: "https://picsum.photos/seed/logo/600/600" },
         ],
       });
@@ -67,8 +67,8 @@ describe("POST /posts", () => {
     expect(response.body.author).toEqual(user);
     expect(response.body.isOwner).toBe(true);
     expect(response.body.options).toEqual([
-      expect.objectContaining({ label: "A", imageUrl: expect.any(String), text: null }),
-      expect.objectContaining({ label: "B", imageUrl: null, text: "Keep the old one" }),
+      expect.objectContaining({ label: "A", imageUrl: expect.any(String), text: null, caption: null }),
+      expect.objectContaining({ label: "B", imageUrl: null, text: "Keep the old one", caption: "Free" }),
     ]);
     expect(response.body.results).toEqual({
       totalVotes: 0,
@@ -87,6 +87,24 @@ describe("POST /posts", () => {
     [
       "an option has no image or text",
       { ...imagePost, options: [imagePost.options[0], { label: "B", text: "  " }] },
+    ],
+    [
+      "an option has both a photo and text",
+      {
+        ...imagePost,
+        options: [imagePost.options[0], { ...imagePost.options[1], text: "Brown one" }],
+      },
+    ],
+    [
+      "option text is longer than 60 characters",
+      { ...imagePost, options: [imagePost.options[0], { label: "B", text: "x".repeat(61) }] },
+    ],
+    [
+      "a caption is longer than 40 characters",
+      {
+        ...imagePost,
+        options: [imagePost.options[0], { ...imagePost.options[1], caption: "x".repeat(41) }],
+      },
     ],
     [
       "an image URL is not a web address",

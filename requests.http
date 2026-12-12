@@ -60,8 +60,8 @@ Content-Type: application/json
   "title": "New logo or keep the old one?",
   "description": "For my portfolio site.",
   "options": [
-    { "label": "A", "imageUrl": "https://picsum.photos/seed/new-logo/600/600" },
-    { "label": "B", "text": "Keep the old one" }
+    { "label": "A", "imageUrl": "https://picsum.photos/seed/new-logo/600/600", "caption": "New logo" },
+    { "label": "B", "text": "Keep the old one", "caption": "Free" }
   ]
 }
 

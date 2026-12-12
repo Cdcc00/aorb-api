@@ -19,16 +19,18 @@ export async function createPostWithOptions({ userId, title, description, option
       VALUES ($1, $2, $3)
       RETURNING id
     ), new_options AS (
-      INSERT INTO options (post_id, label, image_url, text)
-      SELECT new_post.id, new_option.label, new_option.image_url, new_option.text
-      FROM new_post, json_to_recordset($4::json) AS new_option(label text, image_url text, text text)
+      INSERT INTO options (post_id, label, image_url, text, caption)
+      SELECT new_post.id, new_option.label, new_option.image_url, new_option.text, new_option.caption
+      FROM new_post,
+        json_to_recordset($4::json) AS new_option(label text, image_url text, text text, caption text)
     )
     SELECT id FROM new_post;
   `;
-  const optionRows = options.map(({ label, imageUrl, text }) => ({
+  const optionRows = options.map(({ label, imageUrl, text, caption }) => ({
     label,
     image_url: imageUrl,
     text,
+    caption,
   }));
   const {
     rows: [post],
@@ -50,6 +52,7 @@ const selectPosts = `
           'label', options.label,
           'imageUrl', options.image_url,
           'text', options.text,
+          'caption', options.caption,
           'voteCount', (SELECT count(*) FROM votes WHERE votes.option_id = options.id)
         )
         ORDER BY options.label

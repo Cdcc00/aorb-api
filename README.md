@@ -64,8 +64,8 @@ A `user` is `{ id, username }`, where `id` is the Supabase Auth user id.
   "createdAt": "2026-12-02T18:30:00.000Z",
   "author": { "id": "2f1c8e4a-…", "username": "maya_k" },
   "options": [
-    { "id": 1, "label": "A", "imageUrl": "https://…", "text": null },
-    { "id": 2, "label": "B", "imageUrl": null, "text": "Keep my current one" }
+    { "id": 1, "label": "A", "imageUrl": "https://…", "text": null, "caption": "Tan trench" },
+    { "id": 2, "label": "B", "imageUrl": null, "text": "Keep my current one", "caption": null }
   ],
   "myVote": "A",
   "isOwner": false,
@@ -79,7 +79,8 @@ A `user` is `{ id, username }`, where `id` is the Supabase Auth user id.
 
 | Field | Meaning in the UI |
 | --- | --- |
-| `options[].imageUrl` / `text` | Show the image, the text, or both. Options A and B can be different types. |
+| `options[].imageUrl` / `text` | Each option is either a photo (`imageUrl`) or a text card (`text`), never both. Options A and B can be different types. |
+| `options[].caption` | Optional short line shown under the photo or the text card, or `null`. |
 | `myVote` | `"A"`, `"B"` or `null`: which option this account (or, when logged out, this browser) picked. |
 | `isOwner` | `true` when the logged-in user wrote the post (show the delete button). |
 | `results` | `null` until this voter has voted, so the card stays in its "before voting" state. Owners always see results. Percents add up to 100. |
@@ -109,7 +110,7 @@ The response is the updated post, with `myVote` and `results` filled in.
   "title": "New logo or keep the old one?",
   "description": "For my portfolio site.",
   "options": [
-    { "label": "A", "imageUrl": "https://…" },
+    { "label": "A", "imageUrl": "https://…", "caption": "New logo" },
     { "label": "B", "text": "Keep the old one" }
   ]
 }
@@ -128,7 +129,8 @@ session and refreshes the token; always send the current one. If a request answe
 | Username already used | 409 |
 | Creating a post before choosing a username | 403 |
 | Title required, up to 200 characters; description up to 1000 | 400 |
-| Exactly one option A and one option B, each with an `imageUrl` (http/https) or `text` (up to 100 characters) | 400 |
+| Exactly one option A and one option B, each with either an `imageUrl` (http/https) or `text` (up to 60 characters), not both | 400 |
+| Option `caption`: optional, up to 40 characters | 400 |
 | Images: JPG or PNG, up to 5 MB | 400 |
 | Deleting someone else's post | 403 |
 | Voting while logged out without `X-Voter-Id`, or a choice other than `"A"` / `"B"` | 400 |
@@ -179,8 +181,9 @@ table options {
   id serial [pk]
   post_id int [not null, ref: > posts.id]
   label text [not null, note: "'A' or 'B'"]
-  image_url text
-  text text
+  image_url text [note: "photo option; exactly one of image_url / text is set"]
+  text text [note: "text-card option"]
+  caption text [note: "optional line under the photo or text card"]
 
   indexes {
     (post_id, label) [unique]

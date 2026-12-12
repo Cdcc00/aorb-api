@@ -52,8 +52,8 @@ function createTextOptions() {
   const dishB = faker.food.dish();
   return {
     title: `${dishA} or ${dishB}?`,
-    A: { imageUrl: null, text: dishA },
-    B: { imageUrl: null, text: dishB },
+    A: { imageUrl: null, text: dishA, caption: maybeCaption() },
+    B: { imageUrl: null, text: dishB, caption: maybeCaption() },
   };
 }
 
@@ -63,21 +63,25 @@ function createImageOptions() {
   const adjectiveB = faker.commerce.productAdjective();
   return {
     title: `${adjectiveA} or ${adjectiveB} ${product.toLowerCase()}?`,
-    A: { imageUrl: createImageUrl(), text: null },
-    B: { imageUrl: createImageUrl(), text: null },
+    A: { imageUrl: createImageUrl(), text: null, caption: `${adjectiveA} ${product}` },
+    B: { imageUrl: createImageUrl(), text: null, caption: maybeCaption() ?? `${adjectiveB} ${product}` },
   };
 }
 
 function createMixedOptions() {
   const product = faker.commerce.product().toLowerCase();
-  const imageOption = { imageUrl: createImageUrl(), text: null };
-  const textOption = { imageUrl: null, text: `Keep my current ${product}` };
+  const imageOption = { imageUrl: createImageUrl(), text: null, caption: `New ${product}` };
+  const textOption = { imageUrl: null, text: `Keep my current ${product}`, caption: null };
   const imageIsA = faker.datatype.boolean();
   return {
     title: `Buy this ${product} or keep the one I have?`,
     A: imageIsA ? imageOption : textOption,
     B: imageIsA ? textOption : imageOption,
   };
+}
+
+function maybeCaption() {
+  return faker.helpers.maybe(() => `$${faker.commerce.price({ min: 5, max: 200, dec: 0 })}`) ?? null;
 }
 
 function createImageUrl() {
