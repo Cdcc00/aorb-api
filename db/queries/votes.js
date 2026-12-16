@@ -13,3 +13,11 @@ export async function saveVote({ postId, optionId, voterId }) {
   } = await db.query(sql, [postId, optionId, voterId]);
   return vote;
 }
+
+export async function deleteVote({ postId, voterId }) {
+  const sql = `
+    DELETE FROM votes
+    WHERE post_id = $1 AND voter_id = $2;
+  `;
+  await db.query(sql, [postId, voterId]);
+}

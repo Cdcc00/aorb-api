@@ -131,3 +131,64 @@ describe("POST /posts/:id/vote", () => {
     expect(response.status).toBe(404);
   });
 });
+
+function unvote(postId, voterId) {
+  return request(app).delete(`/posts/${postId}/vote`).set("X-Voter-Id", voterId);
+}
+
+describe("DELETE /posts/:id/vote", () => {
+  it("removes the vote and hides the results again", async () => {
+    const post = await createEmptyPost();
+    await vote(post.id, "unvoter-1", "A");
+    const response = await unvote(post.id, "unvoter-1");
+
+    expect(response.status).toBe(200);
+    expect(response.body.myVote).toBeNull();
+    expect(response.body.results).toBeNull();
+  });
+
+  it("only removes that voter's vote", async () => {
+    const post = await createEmptyPost();
+    await vote(post.id, "unvoter-2", "A");
+    await vote(post.id, "unvoter-3", "B");
+    await unvote(post.id, "unvoter-2");
+
+    const response = await request(app).get(`/posts/${post.id}`).set("X-Voter-Id", "unvoter-3");
+    expect(response.body.results.totalVotes).toBe(1);
+    expect(response.body.results.B.count).toBe(1);
+  });
+
+  it("removes a logged-in user's vote from any device", async () => {
+    const post = await createEmptyPost();
+    const { token } = await signUp("unvote_user");
+    await request(app)
+      .post(`/posts/${post.id}/vote`)
+      .set(withToken(token))
+      .set("X-Voter-Id", "laptop")
+      .send({ choice: "B" });
+
+    const response = await request(app)
+      .delete(`/posts/${post.id}/vote`)
+      .set(withToken(token))
+      .set("X-Voter-Id", "phone");
+    expect(response.body.myVote).toBeNull();
+  });
+
+  it("is fine when there was no vote to remove", async () => {
+    const post = await createEmptyPost();
+    const response = await unvote(post.id, "unvoter-4");
+
+    expect(response.status).toBe(200);
+    expect(response.body.myVote).toBeNull();
+  });
+
+  it("sends 400 without the X-Voter-Id header", async () => {
+    const response = await request(app).delete("/posts/1/vote");
+    expect(response.status).toBe(400);
+  });
+
+  it("sends 404 for a post that does not exist", async () => {
+    const response = await unvote(9999, "unvoter-5");
+    expect(response.status).toBe(404);
+  });
+});

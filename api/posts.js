@@ -6,7 +6,7 @@ import {
   getPosts,
   getPostsByUserId,
 } from "#db/queries/posts";
-import { saveVote } from "#db/queries/votes";
+import { deleteVote, saveVote } from "#db/queries/votes";
 import requireBody from "#middleware/requireBody";
 import requireUser from "#middleware/requireUser";
 import requireUsername from "#middleware/requireUsername";
@@ -68,6 +68,12 @@ router.post(
     res.send(updatedPost);
   },
 );
+
+router.delete("/:id/vote", requireVoterId, loadPost, async (req, res) => {
+  await deleteVote({ postId: req.post.id, voterId: getViewer(req).voterId });
+  const updatedPost = await getPostById({ id: req.post.id, ...getViewer(req) });
+  res.send(updatedPost);
+});
 
 function getViewer(req) {
   const browserId = req.get("X-Voter-Id");
