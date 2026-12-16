@@ -83,7 +83,7 @@ A `user` is `{ id, username }`, where `id` is the Supabase Auth user id.
 | `options[].caption` | Optional short line shown under the photo or the text card, or `null`. |
 | `myVote` | `"A"`, `"B"` or `null`: which option this account (or, when logged out, this browser) picked. |
 | `isOwner` | `true` when the logged-in user wrote the post (show the delete button). |
-| `results` | `null` until this voter has voted, so the card stays in its "before voting" state. Owners always see results. Percents add up to 100. |
+| `results` | Always sent. The app shows it only after this voter has voted (or to the owner), so the card stays in its "before voting" state. Percents add up to 100. |
 
 ## Common flows
 

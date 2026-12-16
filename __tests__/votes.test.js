@@ -48,13 +48,13 @@ describe("POST /posts/:id/vote", () => {
     expect(response.body.results.B.percent).toBe(33);
   });
 
-  it("keeps results hidden from someone who has not voted", async () => {
+  it("sends the counts to someone who has not voted, so the app can decide when to show them", async () => {
     const post = await createEmptyPost();
     await vote(post.id, "browser-6", "A");
 
     const response = await request(app).get(`/posts/${post.id}`).set("X-Voter-Id", "browser-7");
     expect(response.body.myVote).toBeNull();
-    expect(response.body.results).toBeNull();
+    expect(response.body.results.totalVotes).toBe(1);
   });
 
   it("ties a logged-in user's vote to their account, not their browser", async () => {
@@ -137,14 +137,14 @@ function unvote(postId, voterId) {
 }
 
 describe("DELETE /posts/:id/vote", () => {
-  it("removes the vote and hides the results again", async () => {
+  it("removes the vote and its count", async () => {
     const post = await createEmptyPost();
     await vote(post.id, "unvoter-1", "A");
     const response = await unvote(post.id, "unvoter-1");
 
     expect(response.status).toBe(200);
     expect(response.body.myVote).toBeNull();
-    expect(response.body.results).toBeNull();
+    expect(response.body.results.totalVotes).toBe(0);
   });
 
   it("only removes that voter's vote", async () => {

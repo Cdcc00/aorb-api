@@ -103,17 +103,13 @@ function addResults(post) {
   const percentA = totalVotes === 0 ? 0 : Math.round((countA / totalVotes) * 100);
   const percentB = totalVotes === 0 ? 0 : 100 - percentA;
 
-  const canSeeResults = post.myVote !== null || post.isOwner;
-
   return {
     ...post,
     options: post.options.map(({ voteCount, ...option }) => option),
-    results: canSeeResults
-      ? {
-          totalVotes,
-          A: { count: countA, percent: percentA },
-          B: { count: countB, percent: percentB },
-        }
-      : null,
+    results: {
+      totalVotes,
+      A: { count: countA, percent: percentA },
+      B: { count: countB, percent: percentB },
+    },
   };
 }

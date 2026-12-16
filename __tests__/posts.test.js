@@ -4,7 +4,7 @@ import app from "#app";
 import { imagePost, logIn, signUp, withToken } from "./helpers.js";
 
 describe("GET /posts", () => {
-  it("sends every post, newest first, with results hidden from a new visitor", async () => {
+  it("sends every post, newest first, with results for a new visitor", async () => {
     const response = await request(app).get("/posts");
 
     expect(response.status).toBe(200);
@@ -14,7 +14,7 @@ describe("GET /posts", () => {
     expect(dates).toEqual([...dates].sort((a, b) => b - a));
 
     for (const post of response.body) {
-      expect(post.results).toBeNull();
+      expect(post.results).not.toBeNull();
       expect(post.myVote).toBeNull();
       expect(post.options.map((option) => option.label)).toEqual(["A", "B"]);
       expect(post.options[0]).not.toHaveProperty("voteCount");
